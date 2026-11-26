@@ -1,5 +1,3 @@
-#define UNICODE
-#define _UNICODE
 #include <windows.h>
 #include <shellapi.h>
 #include <commctrl.h>
@@ -21,7 +19,7 @@ static const UINT ID_EXIT = 109;
 struct Shortcut { UINT vk = 0; UINT mods = 0; };
 struct Mapping { Shortcut from, to; };
 
-enum { MOD_CTRL = 1, MOD_ALT = 2, MOD_SHIFT = 4, MOD_WIN = 8 };
+enum { KEYMOD_CTRL = 1, KEYMOD_ALT = 2, KEYMOD_SHIFT = 4, KEYMOD_WIN = 8 };
 
 HINSTANCE g_instance;
 HWND g_window, g_list, g_status, g_sourceLabel, g_targetLabel;
@@ -51,19 +49,19 @@ std::wstring KeyName(UINT vk) {
 }
 std::wstring ShortcutName(const Shortcut& s) {
     std::wstring out;
-    if (s.mods & MOD_CTRL) out += L"Ctrl + ";
-    if (s.mods & MOD_ALT) out += L"Alt + ";
-    if (s.mods & MOD_SHIFT) out += L"Shift + ";
-    if (s.mods & MOD_WIN) out += L"Win + ";
+    if (s.mods & KEYMOD_CTRL) out += L"Ctrl + ";
+    if (s.mods & KEYMOD_ALT) out += L"Alt + ";
+    if (s.mods & KEYMOD_SHIFT) out += L"Shift + ";
+    if (s.mods & KEYMOD_WIN) out += L"Win + ";
     out += KeyName(s.vk);
     return out;
 }
 UINT CurrentMods() {
     UINT m = 0;
-    if (GetAsyncKeyState(VK_CONTROL) & 0x8000) m |= MOD_CTRL;
-    if (GetAsyncKeyState(VK_MENU) & 0x8000) m |= MOD_ALT;
-    if (GetAsyncKeyState(VK_SHIFT) & 0x8000) m |= MOD_SHIFT;
-    if ((GetAsyncKeyState(VK_LWIN) | GetAsyncKeyState(VK_RWIN)) & 0x8000) m |= MOD_WIN;
+    if (GetAsyncKeyState(VK_CONTROL) & 0x8000) m |= KEYMOD_CTRL;
+    if (GetAsyncKeyState(VK_MENU) & 0x8000) m |= KEYMOD_ALT;
+    if (GetAsyncKeyState(VK_SHIFT) & 0x8000) m |= KEYMOD_SHIFT;
+    if ((GetAsyncKeyState(VK_LWIN) | GetAsyncKeyState(VK_RWIN)) & 0x8000) m |= KEYMOD_WIN;
     return m;
 }
 std::wstring ModKey(UINT bit, bool down) {
@@ -72,10 +70,10 @@ std::wstring ModKey(UINT bit, bool down) {
 }
 WORD ModVk(UINT bit) {
     switch (bit) {
-    case MOD_CTRL: return VK_CONTROL;
-    case MOD_ALT: return VK_MENU;
-    case MOD_SHIFT: return VK_SHIFT;
-    case MOD_WIN: return VK_LWIN;
+    case KEYMOD_CTRL: return VK_CONTROL;
+    case KEYMOD_ALT: return VK_MENU;
+    case KEYMOD_SHIFT: return VK_SHIFT;
+    case KEYMOD_WIN: return VK_LWIN;
     }
     return 0;
 }
@@ -86,7 +84,7 @@ void SendKey(WORD vk, bool up) {
 }
 void EmitShortcut(const Shortcut& dest, UINT sourceMods) {
     // Temporarily release held source modifiers so they do not contaminate the output shortcut.
-    const UINT bits[] = { MOD_CTRL, MOD_ALT, MOD_SHIFT, MOD_WIN };
+    const UINT bits[] = { KEYMOD_CTRL, KEYMOD_ALT, KEYMOD_SHIFT, KEYMOD_WIN };
     for (UINT b : bits) if (sourceMods & b) SendKey(ModVk(b), true);
     for (UINT b : bits) if (dest.mods & b) SendKey(ModVk(b), false);
     SendKey((WORD)dest.vk, false);
