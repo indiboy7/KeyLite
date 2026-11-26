@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(KeyLite LANGUAGES CXX)
+add_executable(KeyLite WIN32 KeyLite.cpp)
+target_compile_features(KeyLite PRIVATE cxx_std_17)
+target_compile_definitions(KeyLite PRIVATE UNICODE _UNICODE)
+target_link_libraries(KeyLite PRIVATE user32 gdi32 comctl32 shell32 advapi32)
